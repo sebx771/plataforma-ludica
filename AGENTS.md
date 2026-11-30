@@ -37,3 +37,9 @@ Python >= 3.11 (CI: 3.13), FastAPI, Jinja2, SQLModel, pytest/TestClient y Ruff. 
 
 ## Lecciones aprendidas
 Añada aquí una regla concreta cuando un error revele una lección; `entregar.py` lee esta sección.
+
+- **Ejecutar herramientas desde `.venv` en Windows:** Si se corre `uvicorn`, `pytest` o `ruff` sin activar el entorno virtual, falla con `ModuleNotFoundError: No module named 'fastapi'`; usar `.\.venv\Scripts\uvicorn.exe` (o activar `.\.venv\Scripts\Activate.ps1`).
+- **Validar cuenta de GitHub en Windows antes de `git push`:** Además de `git config user.email`, confirmar que la sesión guardada en el Administrador de credenciales de Windows corresponda al dueño del repositorio para evitar errores `403 Permission denied`.
+- **Inyección de sesión compatible con Ruff (`B008`):** En rutas FastAPI, declarar `Annotated[Session, Depends(obtener_sesion)]` en lugar de usar `Depends(...)` como valor por defecto.
+- **Borrado explícito de hijas en SQLite al actualizar o eliminar:** Al reemplazar preguntas en `PUT` o eliminar una actividad en `DELETE`, borrar primero las `Pregunta` asociadas y hacer `flush()` antes de insertar o borrar la `Actividad`, porque SQLite no aplica cascada sin `PRAGMA foreign_keys=ON`.
+- **Limpiar datos de prueba manuales en `/docs`:** Probar `POST /api/actividades` con el ejemplo por defecto de Swagger crea registros con `orden=0` y título `"string"` que aparecen antes que las actividades semilla en `GET /api/actividades`.
