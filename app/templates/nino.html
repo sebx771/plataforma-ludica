@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block titulo %}Zona del Niño · {{ curso }}{% endblock %}
+
+{% block contenido %}
+<main class="contenedor contenedor-amplio">
+  <header class="barra-superior">
+    <a class="enlace-volver" href="/">← Inicio</a>
+    <h1>Zona del Niño · {{ curso }}</h1>
+    <div id="badge-jugador" class="badge-jugador" hidden></div>
+  </header>
+
+  <ol class="stepper" aria-label="Pasos para jugar">
+    <li id="step-1" class="step activo"><span>1</span> Entra a tu clase</li>
+    <li id="step-2" class="step"><span>2</span> Elige actividad</li>
+    <li id="step-3" class="step"><span>3</span> ¡A jugar!</li>
+  </ol>
+
+  <section id="paso-ingreso" class="tarjeta bloque-izquierda">
+    <h2>Paso 1: Identifícate sin correo</h2>
+    <p class="ayuda-texto">
+      Escribe el código que te dio tu docente o prueba con el código de ejemplo <strong>CIE101</strong>.
+    </p>
+
+    <form id="form-codigo" class="fila-busqueda">
+      <label class="sr-only" for="input-codigo">Código de clase</label>
+      <input id="input-codigo" type="text" maxlength="6" placeholder="Código (ej. CIE101)" required>
+      <button type="submit" class="boton boton-principal">Buscar clase</button>
+      <button id="btn-codigo-demo" type="button" class="boton">Usar CIE101</button>
+    </form>
+
+    <div id="bloque-alias" class="sub-bloque" hidden>
+      <div class="banner-clase" id="titulo-clase"></div>
+
+      <p class="etiqueta-paso">Ahora elige tu alias:</p>
+      <div id="lista-alias" class="rejilla-opciones" role="group" aria-label="Alias de la clase"></div>
+
+      <p class="etiqueta-paso">Y elige tu avatar:</p>
+      <div id="lista-avatares" class="rejilla-opciones" role="group" aria-label="Avatares"></div>
+
+      <button id="btn-ingresar" type="button" class="boton boton-principal boton-ancho" disabled>
+        Elige tu alias y un avatar para continuar
+      </button>
+    </div>
+
+    <p id="error-ingreso" class="alerta alerta-error" hidden></p>
+  </section>
+
+  <section id="paso-actividades" class="bloque-izquierda" hidden>
+    <div class="cabecera-seccion">
+      <div>
+        <h2>Paso 2: Elige qué actividad jugar</h2>
+        <p class="ayuda-texto">Cada actividad tiene parejas entre una pregunta y su respuesta.</p>
+      </div>
+      <button id="btn-cambiar-jugador" type="button" class="boton boton-chico">← Cambiar jugador</button>
+    </div>
+    <div id="lista-actividades-nino" class="lista-tarjetas"></div>
+  </section>
+
+  <section id="paso-tablero" class="bloque-izquierda" hidden>
+    <div class="cabecera-seccion">
+      <div>
+        <h2 id="titulo-partida"></h2>
+        <p id="descripcion-partida" class="ayuda-texto"></p>
+      </div>
+      <button id="btn-volver-actividades" type="button" class="boton boton-chico">← Cambiar actividad</button>
+    </div>
+
+    <div class="guia-juego">
+      <span>🟣 <strong>Cartas moradas:</strong> Preguntas</span>
+      <span>🟢 <strong>Cartas turquesas:</strong> Respuestas</span>
+      <span>🎯 <strong>Meta:</strong> Une cada pregunta con su respuesta correcta</span>
+    </div>
+
+    <div class="marcador-juego">
+      <div class="kpi-mini"><span>Parejas encontradas</span><strong id="kpi-parejas">0 / 0</strong></div>
+      <div class="kpi-mini"><span>Intentos</span><strong id="kpi-movimientos">0</strong></div>
+      <div class="kpi-mini"><span>Tiempo</span><strong id="kpi-tiempo">0s</strong></div>
+    </div>
+
+    <p id="feedback-partida" class="alerta" aria-live="polite">
+      Toca una carta para descubrirla y luego busca su pareja.
+    </p>
+
+    <div id="tablero-cartas" class="tablero-cartas"></div>
+
+    <div id="resumen-partida" class="tarjeta resumen-final" hidden>
+      <h3>🎉 ¡Actividad completada!</h3>
+      <p id="texto-resumen"></p>
+      <div class="acciones-fila">
+        <button id="btn-rejugar" type="button" class="boton boton-principal">Volver a jugar</button>
+        <button id="btn-elegir-otra" type="button" class="boton">Elegir otra actividad</button>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/juego.js"></script>
+{% endblock %}

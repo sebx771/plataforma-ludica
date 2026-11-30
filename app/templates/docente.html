@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block titulo %}Panel del Docente · {{ curso }}{% endblock %}
+
+{% block contenido %}
+<main class="contenedor contenedor-amplio">
+  <header class="barra-superior">
+    <a class="enlace-volver" href="/">← Inicio</a>
+    <h1>Panel del Docente · {{ curso }}</h1>
+  </header>
+
+  <nav class="pestanas" aria-label="Secciones del docente">
+    <button id="tab-btn-actividades" type="button" class="pestana activa">1. Actividades</button>
+    <button id="tab-btn-progreso" type="button" class="pestana">2. Progreso de niños</button>
+  </nav>
+
+  <section id="panel-actividades" class="bloque-izquierda">
+    <p id="mensaje-docente" class="alerta alerta-ok" hidden></p>
+    <p id="error-docente" class="alerta alerta-error" hidden></p>
+
+    <div id="vista-lista-docente">
+      <div class="cabecera-seccion">
+        <div>
+          <h2>Actividades del curso</h2>
+          <p class="ayuda-texto">Crea o edita actividades (cada una debe tener al menos 5 preguntas).</p>
+        </div>
+        <button id="btn-nueva-actividad" type="button" class="boton boton-principal">
+          + Nueva actividad
+        </button>
+      </div>
+
+      <div id="lista-actividades-docente" class="lista-tarjetas"></div>
+    </div>
+
+    <form id="form-actividad" class="tarjeta formulario-docente" hidden>
+      <div class="cabecera-seccion">
+        <h2 id="titulo-form-actividad">Nueva actividad</h2>
+        <button id="btn-cancelar-form" type="button" class="boton boton-chico">← Volver al listado</button>
+      </div>
+
+      <div class="campos-grid">
+        <label>
+          Título de la actividad
+          <input id="campo-titulo" type="text" required placeholder="Ej. El ciclo del agua">
+        </label>
+        <label>
+          Orden
+          <input id="campo-orden" type="number" min="1" value="1" required>
+        </label>
+      </div>
+      <label class="campo-bloque">
+        Descripción corta
+        <input id="campo-descripcion" type="text" placeholder="Ej. Empareja cada etapa con su definición">
+      </label>
+
+      <div class="cabecera-seccion">
+        <div>
+          <h3>Preguntas y parejas</h3>
+          <p class="ayuda-texto">Mínimo 5 preguntas; cada pregunta debe tener 3 o 4 opciones y 1 respuesta correcta.</p>
+        </div>
+        <button id="btn-agregar-pregunta" type="button" class="boton boton-chico">+ Agregar pregunta</button>
+      </div>
+      <div id="contenedor-preguntas" class="contenedor-preguntas"></div>
+
+      <div class="acciones-fila" style="margin-top: 16px;">
+        <button type="submit" class="boton boton-principal">Guardar actividad</button>
+        <button id="btn-cancelar-form-abajo" type="button" class="boton">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="panel-progreso" class="bloque-izquierda" hidden>
+    <div class="cabecera-seccion">
+      <div>
+        <h2>Progreso individual</h2>
+        <p class="ayuda-texto">Selecciona un alias para consultar sus aciertos, actividades completadas y tiempo total.</p>
+      </div>
+      <label class="selector-inline">
+        Niño:
+        <select id="select-nino"></select>
+      </label>
+    </div>
+
+    <div class="marcador-juego marcador-cuatro">
+      <div class="kpi-mini"><span>% de aciertos</span><strong id="prog-porcentaje">0%</strong></div>
+      <div class="kpi-mini"><span>Actividades completadas</span><strong id="prog-completadas">0</strong></div>
+      <div class="kpi-mini"><span>Tiempo total</span><strong id="prog-tiempo">0s</strong></div>
+      <div class="kpi-mini"><span>Intentos registrados</span><strong id="prog-intentos">0</strong></div>
+    </div>
+
+    <div class="tarjeta tabla-envoltura">
+      <table class="tabla-progreso">
+        <thead>
+          <tr>
+            <th>Actividad</th>
+            <th>Aciertos</th>
+            <th>Duración</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-intentos"></tbody>
+      </table>
+      <p id="sin-intentos" class="ayuda-texto" hidden>
+        Este niño aún no tiene intentos registrados. Cuando complete una actividad aparecerá aquí.
+      </p>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/docente.js"></script>
+{% endblock %}

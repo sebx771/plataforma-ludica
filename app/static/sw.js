@@ -1,10 +1,14 @@
 // Service worker: primero la red y, si no hay conexión, la copia guardada.
 
-const CACHE = "plataforma-ludica-v1";
+const CACHE = "plataforma-ludica-v3";
 const ARCHIVOS_BASE = [
   "/",
+  "/nino",
+  "/docente",
   "/static/estilos.css",
   "/static/app.js",
+  "/static/juego.js",
+  "/static/docente.js",
   "/static/manifest.json",
   "/static/iconos/icono-192.png",
 ];
