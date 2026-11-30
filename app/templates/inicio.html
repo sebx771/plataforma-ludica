@@ -3,31 +3,63 @@
 {% block contenido %}
 <main class="contenedor">
   <header class="encabezado">
-    <div class="logo" aria-hidden="true">★</div>
+    <div class="logo" aria-hidden="true">🎮</div>
     <h1>Plataforma lúdica de cursos para niños</h1>
-    <p class="subtitulo">Prototipo en construcción</p>
+    <p class="subtitulo">Aprende <strong>{{ curso }}</strong> con la mecánica de <strong>{{ mecanica }}</strong></p>
   </header>
 
-  <section class="tarjeta">
-    <dl class="datos">
-      <div><dt>Aprendiz</dt><dd>{{ aprendiz }}</dd></div>
-      <div><dt>Curso</dt><dd>{{ curso }}</dd></div>
-      <div><dt>Mecánica</dt><dd>{{ mecanica }}</dd></div>
-    </dl>
+  <section aria-labelledby="titulo-roles" class="seccion-roles">
+    <h2 id="titulo-roles" class="titulo-seccion-centro">Selecciona tu perfil para ingresar</h2>
+    <div class="roles">
+      <a class="tarjeta-rol rol-nino" href="/nino">
+        <div class="rol-cabecera">
+          <span class="rol-icono" aria-hidden="true">👦👧</span>
+          <span class="badge-rol rol-tag-nino">Modo Juego</span>
+        </div>
+        <strong class="rol-titulo">Zona del Niño</strong>
+        <p class="rol-pasos">Ingresa con el código de tu clase, elige tu avatar favorito y descubre las parejas de cartas.</p>
+        <span class="boton boton-jugar">¡Entrar a jugar ahora! →</span>
+      </a>
+
+      <a class="tarjeta-rol rol-docente" href="/docente">
+        <div class="rol-cabecera">
+          <span class="rol-icono" aria-hidden="true">👩‍🏫</span>
+          <span class="badge-rol rol-tag-docente">Administración</span>
+        </div>
+        <strong class="rol-titulo">Panel del Docente</strong>
+        <p class="rol-pasos">Gestiona las actividades del curso, edita preguntas y consulta el progreso y tiempo de cada niño.</p>
+        <span class="boton boton-docente">Abrir panel docente →</span>
+      </a>
+    </div>
   </section>
 
-  <nav class="enlaces">
-    <a class="boton boton-principal" href="/docs">Documentación de la API</a>
-    <a class="boton" href="/salud">Estado del servicio</a>
-  </nav>
+  <section class="tarjeta ficha-proyecto" aria-label="Datos del proyecto">
+    <div class="ficha-encabezado">
+      <span class="ficha-icono">📋</span>
+      <h3 class="ficha-titulo">Ficha técnica del curso</h3>
+    </div>
+    <dl class="datos">
+      <div><dt>Aprendiz</dt><dd><strong>{{ aprendiz }}</strong></dd></div>
+      <div><dt>Curso</dt><dd><strong>{{ curso }}</strong></dd></div>
+      <div><dt>Mecánica</dt><dd><strong>{{ mecanica }}</strong></dd></div>
+    </dl>
+    <div class="fila-botones-tecnicos">
+      <a class="boton boton-tecnico" href="/docs">
+        <span>📘</span> Documentación Swagger (/docs)
+      </a>
+      <a class="boton boton-tecnico" href="/salud">
+        <span>🩺</span> Estado del servicio (/salud)
+      </a>
+    </div>
+  </section>
 
   <section class="instalar">
-    <button id="boton-instalar" class="boton boton-instalar" hidden>Instalar la aplicación</button>
+    <button id="boton-instalar" class="boton boton-instalar" hidden>📲 Instalar la aplicación</button>
     <p id="ayuda-ios" class="ayuda" hidden>
       En iPhone: toque <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.
     </p>
   </section>
 
-  <footer class="pie">Versión {{ version }}</footer>
+  <footer class="pie">Versión {{ version }} · Plataforma Lúdica</footer>
 </main>
 {% endblock %}
