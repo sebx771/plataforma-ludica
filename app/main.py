@@ -10,7 +10,7 @@ from sqlmodel import Session
 from app import proyecto
 from app.datos_iniciales import cargar_datos_iniciales
 from app.db import crear_tablas, motor
-from app.rutas import actividades, api, paginas
+from app.rutas import actividades, api, juego, paginas
 
 CARPETA_APP = Path(__file__).resolve().parent
 
@@ -35,3 +35,4 @@ app.mount("/static", StaticFiles(directory=CARPETA_APP / "static"), name="static
 app.include_router(paginas.router)
 app.include_router(api.router)
 app.include_router(actividades.router)
+app.include_router(juego.router)
