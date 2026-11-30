@@ -9,42 +9,33 @@ Capas: `rutas` recibe HTTP y presenta HTML o JSON, `servicios` implementa reglas
 ```mermaid
 erDiagram
     CLASE ||--o{ NINO : contiene
-    CLASE ||--o{ ACTIVIDAD : ofrece
     ACTIVIDAD ||--|{ PREGUNTA : incluye
-    PREGUNTA ||--|{ OPCION : ofrece
     NINO ||--o{ INTENTO : realiza
     ACTIVIDAD ||--o{ INTENTO : recibe
-    NINO ||--o{ CONTADOR_PAREJA : acumula
-    PREGUNTA ||--o{ CONTADOR_PAREJA : cuenta
 
     CLASE {
         int id PK
-        string codigo UK
         string nombre
+        string codigo UK
     }
     NINO {
         int id PK
-        int clase_id FK
         string alias
         string avatar
+        int clase_id FK
     }
     ACTIVIDAD {
         int id PK
-        int clase_id FK
         string titulo
-        string creado_en
+        string descripcion
+        int orden
     }
     PREGUNTA {
         int id PK
-        int actividad_id FK
         string enunciado
-        string creado_en
-    }
-    OPCION {
-        int id PK
-        int pregunta_id FK
-        string texto
-        boolean es_correcta
+        json opciones
+        string respuesta_correcta
+        int actividad_id FK
     }
     INTENTO {
         int id PK
@@ -53,13 +44,7 @@ erDiagram
         int aciertos
         int total
         int duracion_segundos
-        string creado_en
-    }
-    CONTADOR_PAREJA {
-        int id PK
-        int nino_id FK
-        int pregunta_id FK
-        int fallos
+        datetime fecha
     }
 ```
 
