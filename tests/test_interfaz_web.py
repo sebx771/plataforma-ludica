@@ -32,8 +32,8 @@ def cliente_web(sesion_web):
 def test_paginas_html_responden_200(cliente_web):
     inicio = cliente_web.get("/")
     assert inicio.status_code == 200
-    assert "/nino" in inicio.text
-    assert "/docente" in inicio.text
+    assert "/entrar" in inicio.text
+    assert "/docente/ingreso" in inicio.text
 
     nino = cliente_web.get("/nino")
     assert nino.status_code == 200
