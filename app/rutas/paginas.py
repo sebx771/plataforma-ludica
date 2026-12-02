@@ -11,6 +11,7 @@ from app import proyecto
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep
 from app.servicios import actividades as servicio_actividades
+from app.servicios import docentes as servicio_docentes
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -144,6 +145,41 @@ def salir_juego(request: Request) -> RedirectResponse:
 def vista_nino(request: Request):
     """Flujo del niño: ingreso por clase/alias/avatar y tablero de Memoria de parejas."""
     return plantillas.TemplateResponse(request, "nino.html", _contexto_proyecto())
+
+
+@router.get("/docente/ingreso", response_class=HTMLResponse)
+def pagina_docente_ingreso(request: Request):
+    """Formulario de ingreso para el docente."""
+    return plantillas.TemplateResponse(
+        request, "docente_ingreso.html", {**_contexto_proyecto(), "aviso": None}
+    )
+
+
+@router.post("/docente/ingreso")
+def procesar_docente_ingreso(
+    request: Request,
+    usuario: Annotated[str, Form()],
+    contrasena: Annotated[str, Form()],
+    sesion: SesionDep,
+):
+    """Autentica al docente y redirige al reporte si las credenciales son válidas."""
+    docente = servicio_docentes.autenticar(sesion, usuario, contrasena)
+    if docente is None or docente.id is None:
+        return plantillas.TemplateResponse(
+            request,
+            "docente_ingreso.html",
+            {**_contexto_proyecto(), "aviso": "Usuario o contraseña incorrectos."},
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+    request.session["docente_id"] = docente.id
+    return RedirectResponse(url="/docente/reporte", status_code=status.HTTP_303_SEE_OTHER)
+
+
+@router.post("/docente/salir")
+def salir_docente_pagina(request: Request) -> RedirectResponse:
+    """Cierra la sesión del docente y redirige a /docente/ingreso."""
+    request.session.pop("docente_id", None)
+    return RedirectResponse(url="/docente/ingreso", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/docente", response_class=HTMLResponse)
