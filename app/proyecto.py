@@ -12,4 +12,4 @@ MECANICA = "Memoria de Parejas"
 # Ejemplo: "https://plataforma-ludica-abcd.onrender.com"
 URL_PUBLICA = "https://plataforma-ludica-27jh.onrender.com"
 
-VERSION = "0.1.0"
+VERSION = "1.0.0"
