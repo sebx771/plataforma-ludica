@@ -81,4 +81,12 @@ class FalloPareja(SQLModel, table=True):
     fallos: int = Field(default=0)
 
 
-__all__ = ["Clase", "Nino", "Actividad", "Pregunta", "Intento", "FalloPareja"]
+class Docente(SQLModel, table=True):
+    """Usuario docente autenticado mediante usuario y hash de contraseña."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    usuario: str = Field(unique=True, index=True)
+    hash_contrasena: str
+
+
+__all__ = ["Clase", "Nino", "Actividad", "Pregunta", "Intento", "FalloPareja", "Docente"]
