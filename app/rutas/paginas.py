@@ -8,7 +8,9 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
+from app.modelos import Nino
 from app.rutas.dependencias import SesionDep
+from app.servicios import actividades as servicio_actividades
 from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
@@ -91,6 +93,51 @@ def procesar_ingreso(
         return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
     request.session["nino_id"] = nino.id
     return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
+
+
+def _nino_en_sesion(request: Request, sesion: SesionDep) -> Nino | None:
+    """Devuelve el niño en sesión o None si no ha ingresado."""
+    nino_id = request.session.get("nino_id")
+    if not isinstance(nino_id, int):
+        return None
+    return sesion.get(Nino, nino_id)
+
+
+@router.get("/juego", response_class=HTMLResponse)
+def pagina_juego(request: Request, sesion: SesionDep):
+    """Pantalla principal del niño con su saludo, avatar y lista de actividades."""
+    nino = _nino_en_sesion(request, sesion)
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    actividades = servicio_actividades.listar_actividades(sesion)
+    return plantillas.TemplateResponse(
+        request,
+        "juego.html",
+        {**_contexto_proyecto(), "nino": nino, "actividades": actividades},
+    )
+
+
+@router.get("/juego/{actividad_id}", response_class=HTMLResponse)
+def pagina_jugar(request: Request, actividad_id: int, sesion: SesionDep):
+    """Pantalla para jugar una actividad específica."""
+    nino = _nino_en_sesion(request, sesion)
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    actividad = servicio_actividades.obtener_actividad(sesion, actividad_id)
+    if actividad is None:
+        return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
+    return plantillas.TemplateResponse(
+        request,
+        "jugar.html",
+        {**_contexto_proyecto(), "nino": nino, "actividad": actividad},
+    )
+
+
+@router.post("/salir")
+def salir_juego(request: Request) -> RedirectResponse:
+    """Cierra la sesión del niño y redirige a /entrar."""
+    request.session.pop("nino_id", None)
+    return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/nino", response_class=HTMLResponse)

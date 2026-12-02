@@ -1,24 +1,27 @@
-"""Endpoints REST para ingreso del niño, tablero de juego, intentos y progreso."""
+"""Endpoints REST para la pantalla de juego, respuestas e intentos."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session
 
-from app.db import obtener_sesion
+from app.modelos import Nino
+from app.rutas.dependencias import SesionDep, nino_actual
 from app.servicios import juego as servicio
 from app.servicios.juego import (
+    ActividadJugarSalida,
     ClaseResumen,
     IntentoEntrada,
     IntentoSalida,
     NinoResumen,
     PartidaSalida,
     ProgresoSalida,
+    RespuestaEntrada,
+    RespuestaSalida,
 )
 
 router = APIRouter(tags=["Juego"])
 
-SesionDep = Annotated[Session, Depends(obtener_sesion)]
+NinoDep = Annotated[Nino, Depends(nino_actual)]
 
 
 @router.get("/api/clases/{codigo}", response_model=ClaseResumen, tags=["Clases"])
@@ -29,6 +32,39 @@ def consultar_clase(codigo: str, sesion: SesionDep) -> ClaseResumen:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Código de clase no encontrado.",
+        )
+    return resultado
+
+
+@router.get("/api/actividades/{actividad_id}/jugar", response_model=ActividadJugarSalida)
+def jugar_actividad(
+    actividad_id: int, _nino: NinoDep, sesion: SesionDep
+) -> ActividadJugarSalida:
+    """Entrega las preguntas de la actividad sin incluir la respuesta correcta."""
+    actividad = servicio.obtener_actividad_para_jugar(sesion, actividad_id)
+    if actividad is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Actividad no encontrada.",
+        )
+    return actividad
+
+
+@router.post("/api/actividades/{actividad_id}/respuestas", response_model=RespuestaSalida)
+def responder_pregunta(
+    actividad_id: int,
+    datos: RespuestaEntrada,
+    _nino: NinoDep,
+    sesion: SesionDep,
+) -> RespuestaSalida:
+    """Verifica en el servidor si la respuesta elegida es correcta."""
+    resultado = servicio.verificar_respuesta(
+        sesion, actividad_id, datos.pregunta_id, datos.respuesta
+    )
+    if resultado is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Pregunta no encontrada en esta actividad.",
         )
     return resultado
 
@@ -46,13 +82,16 @@ def obtener_partida(actividad_id: int, sesion: SesionDep) -> PartidaSalida:
 
 
 @router.post("/api/intentos", response_model=IntentoSalida, status_code=status.HTTP_201_CREATED)
-def crear_intento(datos: IntentoEntrada, sesion: SesionDep) -> IntentoSalida:
-    """Registra un intento completado por un niño."""
-    intento = servicio.registrar_intento(sesion, datos)
+def crear_intento(
+    datos: IntentoEntrada, nino: NinoDep, sesion: SesionDep
+) -> IntentoSalida:
+    """Registra un intento completado por el niño de la sesión."""
+    assert nino.id is not None
+    intento = servicio.registrar_intento(sesion, nino.id, datos)
     if intento is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Niño o actividad no encontrados.",
+            detail="Actividad no encontrada.",
         )
     return intento
 

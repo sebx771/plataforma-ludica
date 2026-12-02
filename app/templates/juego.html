@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block titulo %}Juego - Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <img src="/static/avatares/{{ nino.avatar }}.svg" alt="{{ nino.avatar }}" width="72" height="72">
+    <h1>¡Hola, {{ nino.alias }}!</h1>
+    <p class="subtitulo">Elige una actividad de <strong>{{ curso }}</strong> para comenzar</p>
+  </header>
+
+  <section class="tarjeta">
+    <h2>Actividades disponibles</h2>
+    <div class="lista-actividades">
+      {% for actividad in actividades %}
+      <article class="tarjeta-actividad">
+        <h3>{{ actividad.orden }}. {{ actividad.titulo }}</h3>
+        <p>{{ actividad.descripcion }}</p>
+        <a href="/juego/{{ actividad.id }}" class="boton boton-jugar">Jugar →</a>
+      </article>
+      {% endfor %}
+    </div>
+
+    <form method="post" action="/salir" class="acciones-pie">
+      <button type="submit" class="boton boton-tecnico">Salir</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
