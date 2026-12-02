@@ -56,10 +56,10 @@ Como niño, quiero jugar siguiendo las reglas acordadas para Ciencias, para refo
 
 **Criterios de aceptación**
 
-- Dado una actividad válida, entonces la partida contiene 12 cartas: 6 enunciados y sus 6 respuestas correctas.
+- Dado una actividad válida, entonces el tablero muestra todas las parejas de la actividad (2 cartas por pareja: enunciado y respuesta correcta).
 - Dado que el niño voltea una carta sin completar una pareja, entonces el contador de fallos de esa pareja aumenta en 1.
 - Dado que descubre una pareja al primer intento de esa pareja, entonces su contador disminuye en 1, sin bajar de 0.
-- Dada una siguiente partida, entonces usa las 6 parejas con mayor contador de fallos del niño.
+- Dado que el niño falló 2 veces una pareja de una actividad, cuando vuelve a jugar esa actividad, entonces el tablero muestra las parejas de la actividad y repite esa pareja (hasta 3 parejas con fallos > 0).
 - Dado un empate en fallos, entonces selecciona las parejas más antiguas según su orden de creación.
 
 ### H6. El docente consulta el progreso de cada niño

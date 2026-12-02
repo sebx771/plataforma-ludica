@@ -72,4 +72,13 @@ class Intento(SQLModel, table=True):
     actividad: Actividad | None = Relationship(back_populates="intentos")
 
 
-__all__ = ["Clase", "Nino", "Actividad", "Pregunta", "Intento"]
+class FalloPareja(SQLModel, table=True):
+    """Contador de fallos acumulados por niño y pregunta para Memoria de parejas."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    nino_id: int = Field(foreign_key="nino.id")
+    pregunta_id: int = Field(foreign_key="pregunta.id")
+    fallos: int = Field(default=0)
+
+
+__all__ = ["Clase", "Nino", "Actividad", "Pregunta", "Intento", "FalloPareja"]

@@ -80,3 +80,35 @@ Si la pregunta 2, «¿Qué parte de la planta absorbe agua y nutrientes del suel
 python -m pytest -v pasa todas las pruebas, incluidas las de tests/aceptacion/test_juego.py, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
 ```
 **Resultado:** Completado en 1 intento. Se creó `app/servicios/fechas.py`, `app/templates/juego.html`, `app/templates/jugar.html` y `app/static/juego.js`, y se actualizaron `app/modelos/__init__.py` (`sa_column=Column(DateTime)`), `app/servicios/juego.py`, `app/rutas/juego.py` y `app/rutas/paginas.py`. Se ajustó `tests/test_interfaz_web.py` para usar sesión en `POST /api/intentos`. Las 48 pruebas y Ruff pasaron en verde.
+
+## Regla de la mecánica
+**Objetivo:** Implementar la regla de la mecánica del proyecto (Memoria de parejas), descrita en specs/contrato-mecanica.md, y mostrar su estado al niño en las pantallas del juego.
+**Herramienta y modelo:** Antigravity con Gemini 4 Hydrogen (Medium).
+**Prompt:**
+```
+## Rol
+Actúa como desarrollador backend con experiencia en FastAPI, SQLModel y reglas de juegos educativos.
+
+## Objetivo
+Implementar la regla de la mecánica del proyecto, descrita en specs/contrato-mecanica.md, y mostrar su estado al niño en las pantallas del juego.
+
+## Contexto
+Lee AGENTS.md, specs/respuestas-cliente.md, specs/contrato-mecanica.md, app/modelos/__init__.py, app/datos_iniciales.py, app/servicios/fechas.py, app/servicios/juego.py, app/rutas/juego.py, app/rutas/paginas.py, app/templates/juego.html, app/templates/jugar.html, app/static/juego.js, tests/aceptacion/conftest.py y el archivo tests/aceptacion/test_mecanica_*.py del proyecto. La prueba es el contrato: si el código y la prueba no coinciden, se corrige el código.
+
+## Restricciones
+- La regla va en un archivo nuevo app/servicios/mecanica.py, con los nombres exactos del contrato. Las funciones que calculan la regla no dependen de FastAPI.
+- app/servicios/mecanica.py define siempre al_registrar_intento(sesion, nino_id) y progreso(sesion, nino_id). POST /api/intentos llama a al_registrar_intento después de guardar el intento. GET /api/progreso, en app/rutas/juego.py, devuelve progreso para el niño de la sesión, o 401 sin sesión.
+- Si el contrato define modelos nuevos, se agregan en app/modelos/__init__.py. Si define endpoints adicionales, van en un router propio registrado en app/main.py.
+- Las pantallas se modifican como indica la sección Pantallas del contrato, sin cambiar las rutas de las páginas. Lo que el niño ve de la mecánica se obtiene de progreso o de los endpoints del contrato.
+- No modifiques ningún archivo de la carpeta tests, specs/contrato-mecanica.md ni requirements.txt.
+
+## Formato de salida
+Antes de escribir código, muestra el plan con las rutas completas de los archivos y espera mi aprobación.
+
+## Ejemplo
+Con la mecánica Memoria de parejas, seleccionar_parejas repite hasta 3 parejas con fallos > 0 al final del tablero ordenado, y GET /api/progreso devuelve {"fallos": {"7": 2}}.
+
+## Criterio de éxito
+python -m pytest -v pasa todas las pruebas, incluida la prueba de la mecánica, y ruff check . no reporta errores. Si después de 3 intentos no se cumple, detente y explica el problema.
+```
+**Resultado:** Completado en 1 intento. Se creó `app/servicios/mecanica.py` y `app/rutas/memoria.py`, se agregó `FalloPareja` en `app/modelos/__init__.py`, se registró `GET /api/progreso` en `app/rutas/juego.py` y se actualizó `app/static/juego.js` con el tablero de cartas boca abajo. Las 55 pruebas y Ruff pasaron en verde.

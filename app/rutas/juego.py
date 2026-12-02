@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.modelos import Nino
 from app.rutas.dependencias import SesionDep, nino_actual
 from app.servicios import juego as servicio
+from app.servicios import mecanica
 from app.servicios.juego import (
     ActividadJugarSalida,
     ClaseResumen,
@@ -93,7 +94,15 @@ def crear_intento(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Actividad no encontrada.",
         )
+    mecanica.al_registrar_intento(sesion, nino.id)
     return intento
+
+
+@router.get("/api/progreso")
+def obtener_progreso(nino: NinoDep, sesion: SesionDep) -> dict:
+    """Devuelve el estado de la mecánica para el niño en sesión."""
+    assert nino.id is not None
+    return mecanica.progreso(sesion, nino.id)
 
 
 @router.get("/api/ninos", response_model=list[NinoResumen])
