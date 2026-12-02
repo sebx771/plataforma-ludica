@@ -8,10 +8,7 @@ from sqlmodel import Session
 from app.db import obtener_sesion
 from app.servicios import juego as servicio
 from app.servicios.juego import (
-    ClaseNinosSalida,
     ClaseResumen,
-    IngresoEntrada,
-    IngresoSalida,
     IntentoEntrada,
     IntentoSalida,
     NinoResumen,
@@ -32,30 +29,6 @@ def consultar_clase(codigo: str, sesion: SesionDep) -> ClaseResumen:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Código de clase no encontrado.",
-        )
-    return resultado
-
-
-@router.get("/api/clases/{codigo}/ninos", response_model=ClaseNinosSalida)
-def listar_ninos_de_clase(codigo: str, sesion: SesionDep) -> ClaseNinosSalida:
-    """Devuelve la clase y sus alias asociados al código indicado."""
-    resultado = servicio.obtener_ninos_por_codigo(sesion, codigo)
-    if resultado is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Código de clase no encontrado.",
-        )
-    return resultado
-
-
-@router.post("/api/ingreso", response_model=IngresoSalida)
-def ingresar(datos: IngresoEntrada, sesion: SesionDep) -> IngresoSalida:
-    """Valida el código de clase, el alias perteneciente a ella y el avatar."""
-    resultado = servicio.ingresar_nino(sesion, datos)
-    if resultado is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="El código de clase o el alias no corresponden a una clase válida.",
         )
     return resultado
 

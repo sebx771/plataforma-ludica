@@ -1,12 +1,15 @@
 """Páginas HTML de la aplicación."""
 
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import APIRouter, Form, Request, status
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from app import proyecto
+from app.rutas.dependencias import SesionDep
+from app.servicios import ninos as servicio_ninos
 
 CARPETA_APP = Path(__file__).resolve().parent.parent
 plantillas = Jinja2Templates(directory=CARPETA_APP / "templates")
@@ -28,6 +31,66 @@ def _contexto_proyecto() -> dict[str, str]:
 def inicio(request: Request):
     """Portada principal con acceso a los roles Niño y Docente."""
     return plantillas.TemplateResponse(request, "inicio.html", _contexto_proyecto())
+
+
+@router.get("/entrar", response_class=HTMLResponse)
+def pagina_entrar(request: Request):
+    """Formulario para ingresar el código de la clase."""
+    return plantillas.TemplateResponse(
+        request, "entrar.html", {**_contexto_proyecto(), "aviso": None}
+    )
+
+
+@router.post("/entrar")
+def enviar_codigo(codigo: Annotated[str, Form()]) -> RedirectResponse:
+    """Redirige a la selección de alias y avatar con el código en mayúsculas."""
+    codigo_limpio = codigo.strip().upper()
+    return RedirectResponse(
+        url=f"/entrar/{codigo_limpio}", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@router.get("/entrar/{codigo}", response_class=HTMLResponse)
+def pagina_elegir(request: Request, codigo: str, sesion: SesionDep):
+    """Muestra los alias de la clase y los avatares disponibles."""
+    codigo_limpio = codigo.strip().upper()
+    ninos = servicio_ninos.listar_ninos_clase(sesion, codigo_limpio)
+    if ninos is None:
+        return plantillas.TemplateResponse(
+            request,
+            "entrar.html",
+            {
+                **_contexto_proyecto(),
+                "aviso": f"No encontramos una clase con el código {codigo_limpio}.",
+            },
+        )
+    return plantillas.TemplateResponse(
+        request,
+        "elegir.html",
+        {
+            **_contexto_proyecto(),
+            "codigo": codigo_limpio,
+            "ninos": ninos,
+            "avatares": servicio_ninos.AVATARES_PERMITIDOS,
+        },
+    )
+
+
+@router.post("/entrar/{codigo}")
+def procesar_ingreso(
+    request: Request,
+    codigo: str,
+    nino_id: Annotated[int, Form()],
+    avatar: Annotated[str, Form()],
+    sesion: SesionDep,
+) -> RedirectResponse:
+    """Guarda el avatar, abre la sesión del niño y redirige a /juego."""
+    codigo_limpio = codigo.strip().upper()
+    nino = servicio_ninos.ingresar_nino(sesion, codigo_limpio, nino_id, avatar)
+    if nino is None:
+        return RedirectResponse(url="/entrar", status_code=status.HTTP_303_SEE_OTHER)
+    request.session["nino_id"] = nino.id
+    return RedirectResponse(url="/juego", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/nino", response_class=HTMLResponse)

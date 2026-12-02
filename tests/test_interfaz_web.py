@@ -59,33 +59,33 @@ def test_consultar_clase_por_codigo(cliente_web):
     assert cliente_web.get("/api/clases/NOEXIS").status_code == 404
 
 
-def test_ingreso_nino_valido_e_invalido(cliente_web):
+def test_ingreso_nino_valido_e_invalido(cliente_web, sesion_web):
     clase = cliente_web.get("/api/clases/cie101/ninos")
     assert clase.status_code == 200
-    datos_clase = clase.json()
-    assert datos_clase["codigo"] == "CIE101"
-    assert len(datos_clase["ninos"]) == 3
+    ninos = clase.json()
+    assert len(ninos) == 3
 
     assert cliente_web.get("/api/clases/NOEXIS/ninos").status_code == 404
 
+    nino_id = ninos[0]["id"]
     ok = cliente_web.post(
         "/api/ingreso",
-        json={"codigo": "CIE101", "alias": "Colibrí Veloz", "avatar": "jaguar"},
+        json={"codigo": "CIE101", "nino_id": nino_id, "avatar": "jaguar"},
     )
     assert ok.status_code == 200
     assert ok.json()["avatar"] == "jaguar"
 
     avatar_malo = cliente_web.post(
         "/api/ingreso",
-        json={"codigo": "CIE101", "alias": "Colibrí Veloz", "avatar": "dragon"},
+        json={"codigo": "CIE101", "nino_id": nino_id, "avatar": "dragon"},
     )
     assert avatar_malo.status_code == 422
 
-    alias_ajeno = cliente_web.post(
+    nino_ajeno = cliente_web.post(
         "/api/ingreso",
-        json={"codigo": "CIE101", "alias": "Otro Alias", "avatar": "rana"},
+        json={"codigo": "CIE101", "nino_id": 9999, "avatar": "rana"},
     )
-    assert alias_ajeno.status_code == 404
+    assert nino_ajeno.status_code == 404
 
 
 def test_tablero_partida_y_progreso_docente(cliente_web, sesion_web):
