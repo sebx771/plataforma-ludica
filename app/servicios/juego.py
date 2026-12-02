@@ -9,7 +9,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
-from app.modelos import Actividad, Clase, Intento, Nino
+from app.modelos import Actividad, Clase, Intento, Nino, Pregunta
+from app.servicios.fechas import ahora_colombia
 
 AVATARES_PERMITIDOS: tuple[str, ...] = (
     "colibri",
@@ -108,13 +109,43 @@ class PartidaSalida(BaseModel):
     cartas: list[CartaTablero]
 
 
-class IntentoEntrada(BaseModel):
-    """Resultado de una partida completada por el niño."""
+class PreguntaJugar(BaseModel):
+    """Pregunta sin respuesta correcta para la pantalla de juego."""
 
-    nino_id: int
+    id: int
+    enunciado: str
+    opciones: list[str]
+
+
+class ActividadJugarSalida(BaseModel):
+    """Datos de una actividad para jugar en el navegador."""
+
+    id: int
+    titulo: str
+    descripcion: str
+    preguntas: list[PreguntaJugar]
+
+
+class RespuestaEntrada(BaseModel):
+    """Respuesta enviada por el niño para una pregunta."""
+
+    pregunta_id: int
+    respuesta: str
+
+
+class RespuestaSalida(BaseModel):
+    """Resultado de la verificación en el servidor."""
+
+    correcta: bool
+    respuesta_correcta: str
+
+
+class IntentoEntrada(BaseModel):
+    """Resultado de una partida completada por el niño en sesión."""
+
     actividad_id: int
     aciertos: int = Field(ge=0)
-    total: int = Field(gt=0)
+    total: int = Field(ge=1)
     duracion_segundos: int = Field(ge=0)
 
     @model_validator(mode="after")
@@ -129,12 +160,10 @@ class IntentoSalida(BaseModel):
     """Detalle de un intento registrado."""
 
     id: int
-    nino_id: int
     actividad_id: int
-    actividad_titulo: str
     aciertos: int
     total: int
-    duracion_segundos: int
+    porcentaje: int
     fecha: datetime
 
 
@@ -268,33 +297,82 @@ def armar_partida(sesion: Session, actividad_id: int) -> PartidaSalida | None:
     )
 
 
-def registrar_intento(sesion: Session, datos: IntentoEntrada) -> IntentoSalida | None:
-    """Guarda un intento completo tras verificar que niño y actividad existen."""
-    nino = sesion.get(Nino, datos.nino_id)
+def obtener_actividad_para_jugar(
+    sesion: Session, actividad_id: int
+) -> ActividadJugarSalida | None:
+    """Entrega la actividad y sus preguntas ordenadas sin incluir la respuesta correcta."""
+    consulta = (
+        select(Actividad)
+        .where(Actividad.id == actividad_id)
+        .options(selectinload(Actividad.preguntas))
+    )
+    actividad = sesion.exec(consulta).first()
+    if actividad is None or actividad.id is None:
+        return None
+    preguntas = sorted(actividad.preguntas, key=lambda p: p.id or 0)
+    return ActividadJugarSalida(
+        id=actividad.id,
+        titulo=actividad.titulo,
+        descripcion=actividad.descripcion,
+        preguntas=[
+            PreguntaJugar(
+                id=p.id,
+                enunciado=p.enunciado,
+                opciones=list(p.opciones),
+            )
+            for p in preguntas
+            if p.id is not None
+        ],
+    )
+
+
+def verificar_respuesta(
+    sesion: Session, actividad_id: int, pregunta_id: int, respuesta: str
+) -> RespuestaSalida | None:
+    """Verifica si la respuesta corresponde a la pregunta de la actividad."""
+    pregunta = sesion.exec(
+        select(Pregunta).where(
+            Pregunta.id == pregunta_id,
+            Pregunta.actividad_id == actividad_id,
+        )
+    ).first()
+    if pregunta is None:
+        return None
+    return RespuestaSalida(
+        correcta=respuesta == pregunta.respuesta_correcta,
+        respuesta_correcta=pregunta.respuesta_correcta,
+    )
+
+
+def registrar_intento(
+    sesion: Session, nino_id: int, datos: IntentoEntrada
+) -> IntentoSalida | None:
+    """Guarda un intento del niño en sesión con la hora de Colombia."""
+    nino = sesion.get(Nino, nino_id)
     actividad = sesion.get(Actividad, datos.actividad_id)
     if nino is None or actividad is None:
         return None
 
     intento = Intento(
-        nino_id=datos.nino_id,
+        nino_id=nino_id,
         actividad_id=datos.actividad_id,
         aciertos=datos.aciertos,
         total=datos.total,
         duracion_segundos=datos.duracion_segundos,
+        fecha=ahora_colombia(),
     )
     sesion.add(intento)
     sesion.commit()
     sesion.refresh(intento)
     assert intento.id is not None
 
+    porcentaje = round((intento.aciertos * 100) / intento.total)
     return IntentoSalida(
         id=intento.id,
-        nino_id=intento.nino_id,
         actividad_id=intento.actividad_id,
-        actividad_titulo=actividad.titulo,
         aciertos=intento.aciertos,
         total=intento.total,
-        duracion_segundos=intento.duracion_segundos,
+        porcentaje=porcentaje,
         fecha=intento.fecha,
     )
 
@@ -311,12 +389,6 @@ def obtener_progreso_nino(sesion: Session, nino_id: int) -> ProgresoSalida | Non
         .order_by(Intento.fecha.desc(), Intento.id.desc())
     ).all()
 
-    titulos_por_id = {
-        actividad.id: actividad.titulo
-        for actividad in sesion.exec(select(Actividad)).all()
-        if actividad.id is not None
-    }
-
     total_aciertos = sum(intento.aciertos for intento in intentos)
     total_preguntas = sum(intento.total for intento in intentos)
     porcentaje = round((total_aciertos / total_preguntas) * 100, 1) if total_preguntas > 0 else 0.0
@@ -326,14 +398,12 @@ def obtener_progreso_nino(sesion: Session, nino_id: int) -> ProgresoSalida | Non
     historial = [
         IntentoSalida(
             id=intento.id or 0,
-            nino_id=intento.nino_id,
             actividad_id=intento.actividad_id,
-            actividad_titulo=titulos_por_id.get(
-                intento.actividad_id, f"Actividad #{intento.actividad_id}"
-            ),
             aciertos=intento.aciertos,
             total=intento.total,
-            duracion_segundos=intento.duracion_segundos,
+            porcentaje=round((intento.aciertos * 100) / intento.total)
+            if intento.total > 0
+            else 0,
             fecha=intento.fecha,
         )
         for intento in intentos

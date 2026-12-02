@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ actividad.titulo }} - Plataforma lúdica{% endblock %}
+
+{% block contenido %}
+<main class="contenedor">
+  <header class="encabezado">
+    <img src="/static/avatares/{{ nino.avatar }}.svg" alt="{{ nino.avatar }}" width="64" height="64">
+    <h1>{{ actividad.titulo }}</h1>
+    <p class="subtitulo">{{ actividad.descripcion }}</p>
+  </header>
+
+  <section id="zona-juego" class="tarjeta" data-actividad-id="{{ actividad.id }}">
+    <p id="estado-carga">Cargando preguntas...</p>
+  </section>
+
+  <p class="enlace-volver"><a href="/juego">← Volver a actividades</a></p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/juego.js"></script>
+{% endblock %}

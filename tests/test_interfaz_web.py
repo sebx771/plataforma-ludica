@@ -108,11 +108,17 @@ def test_tablero_partida_y_progreso_docente(cliente_web, sesion_web):
     assert tipos.count("enunciado") == 5
     assert tipos.count("respuesta") == 5
 
+    # Ingresar sesión como niño para registrar intentos
+    ingreso = cliente_web.post(
+        "/api/ingreso",
+        json={"codigo": "CIE101", "nino_id": nino.id, "avatar": "colibri"},
+    )
+    assert ingreso.status_code == 200
+
     # Registrar dos intentos de la misma actividad: completadas únicas debe ser 1
     r1 = cliente_web.post(
         "/api/intentos",
         json={
-            "nino_id": nino.id,
             "actividad_id": actividad.id,
             "aciertos": 4,
             "total": 5,
@@ -124,7 +130,6 @@ def test_tablero_partida_y_progreso_docente(cliente_web, sesion_web):
     r2 = cliente_web.post(
         "/api/intentos",
         json={
-            "nino_id": nino.id,
             "actividad_id": actividad.id,
             "aciertos": 5,
             "total": 5,
